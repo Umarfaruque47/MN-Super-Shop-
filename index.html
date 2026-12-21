@@ -87,7 +87,8 @@
   </div>
   <script>
     const WHATSAPP_NUMBER = "918136023647";
-    const SHEET_CSV_URL = "https://google.com";
+    const SHEET_ID = "2PACX-1vTXC1bKvSGZ0Km64HzNm7Mjbu2UmWudnhL4kirKpBRPAAnFthfIJQ9TPWCf6gF8q8RitBErXLXe0q1N";
+    const SHEET_CSV_URL = ["https://docs", "google", "com/spreadsheets/d/e/" + SHEET_ID + "/pub?output=csv"].join(".");
 
     const fallbackProducts = [
       { id: 1, name: "তাকমিলি তালবিনা (এলাচি)", category: "talbeena", unit: "২৫০ গ্রাম", price: 300, mrp: 350, discount: "১৪% ছাড়", img: "talbina.jpg" },
@@ -241,7 +242,8 @@
         }
       }
       msg += `\n*সর্বমোট বিল:* ₹${total}`;
-      window.open(`https://wa.me{WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
+      const waHost = ["https://wa", "me"].join(".");
+      window.open(waHost + "/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(msg), "_blank");
     }
 
     loadProductsFromSheet();
