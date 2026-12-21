@@ -81,7 +81,20 @@
       <div style="text-align: right; font-weight: 700; font-size: 16px; margin-top: 10px; color: #14532d;">সর্বমোট বিল: ₹<span id="modalTotal">0</span></div>
       <div class="form-group"><label>আপনার নাম *</label><input type="text" id="custName" placeholder="আপনার পূর্ণ নাম লিখুন" /></div>
       <div class="form-group"><label>মোবাইল নম্বর *</label><input type="tel" id="custPhone" placeholder="আপনার মোবাইল নম্বর দিন" /></div>
-      <div class="form-group"><label>ডেলিভারি ঠিকানা (হাইলাকান্দি / নগাঁও) *</label><textarea id="custAddress" rows="2" placeholder="বাড়ি নম্বর, রাস্তার নাম বা এলাকার নাম লিখুন"></textarea></div>
+            <div class="form-group">
+        <label>ডেলিভারি এলাকা বেছে নিন * (₹২০০+ অর্ডারে ফ্রি ডেলিভারি!)</label>
+        <select id="deliveryArea" onchange="updateOrderTotal()" style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; background: #fff;">
+          <option value="15">হাতীপাড়া (চার্জ: ₹১৫ | ₹২০০+ ফ্রি)</option>
+          <option value="20">বরপেটা (চার্জ: ₹২০ | ₹২০০+ ফ্রি)</option>
+          <option value="30">রৌমারী (চার্জ: ₹৩০ | ₹২০০+ ফ্রি)</option>
+          <option value="30">ছোট রৌমারী (চার্জ: ₹৩০ | ₹২০০+ ফ্রি)</option>
+          <option value="30">তারাবাড়ি (চার্জ: ₹৩০ | ₹২০০+ ফ্রি)</option>
+          <option value="30">বড়পাকা (চার্জ: ₹৩০ | ₹২০০+ ফ্রি)</option>
+          <option value="30">তিনসুকিয়া (চার্জ: ₹৩০ | ₹২০০+ ফ্রি)</option>
+        </select>
+      </div>
+      <div class="form-group"><label>পূর্ণ ঠিকানা / ল্যান্ডমার্ক *</label><textarea id="custAddress" rows="2" placeholder="বাড়ি নম্বর, রাস্তার নাম বা চেনার উপায় লিখুন"></textarea></div>
+
       <button class="whatsapp-btn" onclick="sendWhatsAppOrder()">হোয়াটসঅ্যাপে অর্ডার পাঠান</button>
     </div>
   </div>
@@ -211,20 +224,33 @@
       }
     }
 
+       let currentSubtotal = 0;
+
     function openModal() {
       const summary = document.getElementById("cartSummary");
       summary.innerHTML = "";
-      let total = 0;
+      currentSubtotal = 0;
       for (let id in cart) {
         const prod = products.find(p => p.id == id);
         if (prod) {
           const sub = prod.price * cart[id];
-          total += sub;
+          currentSubtotal += sub;
           summary.innerHTML += `<div class="cart-item"><span>${prod.name} (${prod.unit}) x ${cart[id]}</span><span>₹${sub}</span></div>`;
         }
       }
-      document.getElementById("modalTotal").textContent = total;
+      summary.innerHTML += `<div class="cart-item" style="color: #15803d; font-weight: 600;"><span>ডেলিভারি চার্জ <small id="freeTag"></small></span><span>₹<span id="modalDelivery">0</span></span></div>`;
+      updateOrderTotal();
       document.getElementById("orderModal").style.display = "flex";
+    }
+
+    function updateOrderTotal() {
+      const areaFee = Number(document.getElementById("deliveryArea").value) || 0;
+      const finalFee = currentSubtotal >= 200 ? 0 : areaFee;
+      const delSpan = document.getElementById("modalDelivery");
+      const freeTag = document.getElementById("freeTag");
+      if (delSpan) delSpan.textContent = finalFee;
+      if (freeTag) freeTag.textContent = finalFee === 0 ? "(₹২০০+ অর্ডারে ফ্রি!)" : "";
+      document.getElementById("modalTotal").textContent = currentSubtotal + finalFee;
     }
 
     function closeModal() {
@@ -234,26 +260,33 @@
     function sendWhatsAppOrder() {
       const name = document.getElementById("custName").value.trim();
       const phone = document.getElementById("custPhone").value.trim();
+      const areaSelect = document.getElementById("deliveryArea");
+      const areaName = areaSelect.options[areaSelect.selectedIndex].text.split(" (")[0];
+      const areaFee = Number(areaSelect.value) || 0;
       const address = document.getElementById("custAddress").value.trim();
       if (!name || !phone || !address) {
         alert("অনুগ্রহ করে আপনার নাম, মোবাইল নম্বর এবং ঠিকানা লিখুন।");
         return;
       }
-      let msg = `*নতুন অর্ডার - MN Super Shop*\n\n*গ্রাহকের নাম:* ${name}\n*মোবাইল:* ${phone}\n*ঠিকানা:* ${address}\n\n*অর্ডার তালিকা:*\n`;
-      let total = 0;
+      let msg = `*নতুন অর্ডার - MN Super Shop*\n\n*গ্রাহকের নাম:* ${name}\n*মোবাইল:* ${phone}\n*এলাকা:* ${areaName}\n*ঠিকানা:* ${address}\n\n*অর্ডার তালিকা:*\n`;
+      let subtotal = 0;
       for (let id in cart) {
         const prod = products.find(p => p.id == id);
         if (prod) {
           const sub = prod.price * cart[id];
-          total += sub;
+          subtotal += sub;
           msg += `• ${prod.name} (${prod.unit}) x ${cart[id]} = ₹${sub}\n`;
         }
       }
-      msg += `\n*সর্বমোট বিল:* ₹${total}`;
+      const deliveryFee = subtotal >= 200 ? 0 : areaFee;
+      const grandTotal = subtotal + deliveryFee;
+      msg += `\n*পণ্যের মূল্য:* ₹${subtotal}`;
+      msg += `\n*ডেলিভারি চার্জ:* ₹${deliveryFee} ${deliveryFee === 0 ? '(ফ্রি ডেলিভারি)' : ''}`;
+      msg += `\n*সর্বমোট বিল:* ₹${grandTotal}`;
       const waHost = ["https://wa", "me"].join(".");
       window.open(waHost + "/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(msg), "_blank");
     }
-
+ 
     loadProductsFromSheet();
   </script>
 </body>
