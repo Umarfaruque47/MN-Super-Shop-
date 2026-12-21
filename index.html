@@ -87,7 +87,8 @@
   </div>
   <script>
     const WHATSAPP_NUMBER = "918136023647";
-    const SHEET_ID = "2PACX-1vTXC1bKvSGZ0Km64HzNm7Mjbu2UmWudnhL4kirKpBRPAAnFthfIJQ9TPWCf6gF8q8RitBErXLXe0q1N";
+        const SHEET_ID = "2PACX-1vTXC1bKvSGZ0Km64HzNm7Mjbu2UmWudnhL4kirKpBRPAAnFthflJQ9TPWCf6gF8q8RitBErXLXeOq1N";
+    
     const SHEET_CSV_URL = ["https://docs", "google", "com/spreadsheets/d/e/" + SHEET_ID + "/pub?output=csv"].join(".");
 
     const fallbackProducts = [
@@ -114,7 +115,8 @@
       try {
                 const response = await fetch(SHEET_CSV_URL);
         
-        const csvText = await response.text();
+        const csvText = await response.text();        if (csvText.includes("<html") || csvText.includes("var ")) throw new Error("Invalid CSV");
+        
         const rows = csvText.split(/\r?\n/).slice(1);
         const loaded = [];
 
