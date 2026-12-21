@@ -1,0 +1,171 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MN Super Shop - হোম ডেলিভারি</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #f4f6f8; padding-bottom: 90px; }
+    .header { background: #14532d; color: #fff; padding: 16px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+    .shop-name { font-size: 20px; font-weight: 700; color: #facc15; }
+    .tagline { font-size: 12px; color: #dcfce7; margin-top: 2px; }
+    .search-box { margin-top: 12px; }
+    .search-box input { width: 100%; padding: 10px 14px; border-radius: 25px; border: none; font-size: 14px; outline: none; }
+    .categories { display: flex; gap: 10px; padding: 12px 16px; overflow-x: auto; background: #fff; border-bottom: 1px solid #e5e7eb; }
+    .cat-btn { padding: 8px 16px; border-radius: 20px; border: 1px solid #16a34a; background: #fff; color: #16a34a; font-weight: 600; font-size: 13px; cursor: pointer; white-space: nowrap; }
+    .cat-btn.active { background: #16a34a; color: #fff; }
+    .section-title { padding: 16px 16px 8px; font-size: 16px; font-weight: 700; color: #1f2937; }
+    .product-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 0 16px; }
+    .card { background: #fff; border-radius: 12px; padding: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); position: relative; display: flex; flex-direction: column; justify-content: space-between; }
+    .badge { position: absolute; top: 8px; left: 8px; background: #f59e0b; color: #fff; font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 6px; }
+    .prod-img { width: 100%; height: 95px; object-fit: contain; margin: 10px 0; border-radius: 8px; }
+    .prod-name { font-size: 15px; font-weight: 700; color: #111827; margin-bottom: 4px; }
+    .prod-unit { font-size: 12px; color: #6b7280; margin-bottom: 6px; }
+    .price-row { display: flex; align-items: baseline; gap: 6px; margin-bottom: 10px; }
+    .price { font-size: 16px; font-weight: 700; color: #15803d; }
+    .mrp { font-size: 12px; color: #9ca3af; text-decoration: line-through; }
+    .add-btn { width: 100%; padding: 8px; background: #16a34a; color: #fff; border: none; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; }
+    .qty-controls { display: flex; justify-content: space-between; align-items: center; background: #dcfce7; border-radius: 8px; padding: 4px 8px; }
+    .qty-btn { width: 28px; height: 28px; background: #16a34a; color: #fff; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; }
+    .qty-val { font-weight: 700; color: #14532d; }
+    .cart-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #14532d; color: #fff; padding: 14px 16px; display: none; justify-content: space-between; align-items: center; z-index: 200; }
+    .checkout-btn { background: #facc15; color: #14532d; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 300; justify-content: center; align-items: center; padding: 16px; }
+    .modal-content { background: #fff; width: 100%; max-width: 400px; border-radius: 16px; padding: 20px; max-height: 90vh; overflow-y: auto; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px; margin-bottom: 12px; }
+    .close-btn { background: none; border: none; font-size: 22px; cursor: pointer; color: #6b7280; }
+    .cart-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed #e5e7eb; font-size: 14px; }
+    .form-group { margin-top: 12px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #374151; }
+    .form-group input, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; }
+    .whatsapp-btn { width: 100%; margin-top: 16px; padding: 12px; background: #16a34a; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="shop-name">MN Super Shop</div>
+    <div class="tagline">তাজা শাকসবজি ও তাকমিলি তালবিনা • দ্রুত হোম ডেলিভারি</div>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="সবজি বা তালবিনা খুঁজুন..." onkeyup="renderProducts()" />
+    </div>
+  </div>
+  <div class="categories">
+    <button class="cat-btn active" onclick="filterCategory('all', this)">সব পণ্য</button>
+    <button class="cat-btn" onclick="filterCategory('sabji', this)">তাজা শাকসবজি</button>
+    <button class="cat-btn" onclick="filterCategory('talbeena', this)">তাকমিলি তালবিনা</button>
+  </div>
+  <div class="section-title">জনপ্রিয় ও তাজা পণ্য</div>
+  <div class="product-grid" id="productList"></div>
+  <div class="cart-bar" id="cartBar">
+    <div>
+      <div style="font-size: 12px; color: #dcfce7;"><span id="totalItems">0</span> টি পণ্য নির্বাচিত</div>
+      <div style="font-size: 18px; font-weight: 700;">মোট: ₹<span id="totalPrice">0</span></div>
+    </div>
+    <button class="checkout-btn" onclick="openModal()">অর্ডার করুন ➔</button>
+  </div>
+  <div class="modal" id="orderModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>আপনার অর্ডারের বিবরণ</h3>
+        <button class="close-btn" onclick="closeModal()">&times;</button>
+      </div>
+      <div id="cartSummary"></div>
+      <div style="text-align: right; font-weight: 700; font-size: 16px; margin-top: 10px; color: #14532d;">সর্বমোট বিল: ₹<span id="modalTotal">0</span></div>
+      <div class="form-group"><label>আপনার নাম *</label><input type="text" id="custName" placeholder="আপনার পূর্ণ নাম লিখুন" /></div>
+      <div class="form-group"><label>মোবাইল নম্বর *</label><input type="tel" id="custPhone" placeholder="আপনার মোবাইল নম্বর দিন" /></div>
+      <div class="form-group"><label>ডেলিভারির ঠিকানা (হাতিপাড়া / নগাঁও) *</label><textarea id="custAddress" rows="2" placeholder="গ্রাম/পাড়া বা ল্যান্ডমার্ক লিখুন"></textarea></div>
+      <button class="whatsapp-btn" onclick="sendWhatsAppOrder()">হোয়াটসঅ্যাপে অর্ডার পাঠান</button>
+    </div>
+  </div>
+  <script>
+    const WHATSAPP_NUMBER = "918136023647";
+    const products = [
+      { id: 1, name: "তাকমিলি তালবিনা (জার)", category: "talbeena", unit: "৪০০ গ্রাম", price: 250, mrp: 300, discount: "১৭% ছাড়", img: "https://flaticon.com" },
+      { id: 2, name: "তাকমিলি তালবিনা (প্যাকেট)", category: "talbeena", unit: "৫০০ গ্রাম", price: 280, mrp: 320, discount: "১৩% ছাড়", img: "https://flaticon.com" },
+      { id: 3, name: "সাদা আলু", category: "sabji", unit: "১ কেজি", price: 25, mrp: 30, discount: "১৭% ছাড়", img: "https://flaticon.com" },
+      { id: 4, name: "লাল আলু", category: "sabji", unit: "১ কেজি", price: 28, mrp: 35, discount: "২০% ছাড়", img: "https://flaticon.com" },
+      { id: 5, name: "তাজা টমেটো", category: "sabji", unit: "৫০০ গ্রাম", price: 20, mrp: 25, discount: "২০% ছাড়", img: "https://flaticon.com" },
+      { id: 6, name: "বড় বেগুন", category: "sabji", unit: "৫০০ গ্রাম", price: 22, mrp: 30, discount: "২৭% ছাড়", img: "https://flaticon.com" },
+      { id: 7, name: "দেশি গাজর", category: "sabji", unit: "৫০০ গ্রাম", price: 30, mrp: 40, discount: "২৫% ছাড়", img: "https://flaticon.com" },
+      { id: 8, name: "তাজা শসা", category: "sabji", unit: "৫০০ গ্রাম", price: 18, mrp: 25, discount: "২৮% ছাড়", img: "https://flaticon.com" }
+    ];
+    let cart = {};
+    let currentCategory = "all";
+    function renderProducts() {
+      const list = document.getElementById("productList");
+      const search = document.getElementById("searchInput").value.toLowerCase();
+      list.innerHTML = "";
+      products.forEach(p => {
+        if ((currentCategory === "all" || p.category === currentCategory) && p.name.toLowerCase().includes(search)) {
+          const qty = cart[p.id] || 0;
+          let btn = '<button class="add-btn" onclick="updateQty(' + p.id + ', 1)">+ যোগ করুন</button>';
+          if (qty > 0) btn = '<div class="qty-controls"><button class="qty-btn" onclick="updateQty(' + p.id + ', -1)">-</button><span class="qty-val">' + qty + '</span><button class="qty-btn" onclick="updateQty(' + p.id + ', 1)">+</button></div>';
+          list.innerHTML += '<div class="card"><span class="badge">' + p.discount + '</span><img src="' + p.img + '" class="prod-img" /><div><div class="prod-name">' + p.name + '</div><div class="prod-unit">' + p.unit + '</div><div class="price-row"><span class="price">₹' + p.price + '</span><span class="mrp">MRP ₹' + p.mrp + '</span></div>' + btn + '</div></div>';
+        }
+      });
+    }
+    function filterCategory(cat, btn) {
+      currentCategory = cat;
+      document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderProducts();
+    }
+    function updateQty(id, delta) {
+      cart[id] = (cart[id] || 0) + delta;
+      if (cart[id] <= 0) delete cart[id];
+      renderProducts();
+      updateCartBar();
+    }
+    function updateCartBar() {
+      let items = 0, total = 0;
+      for (let id in cart) {
+        const prod = products.find(p => p.id == id);
+        items += cart[id];
+        total += prod.price * cart[id];
+      }
+      const bar = document.getElementById("cartBar");
+      if (items > 0) {
+        bar.style.display = "flex"
+document.getElementById("totalItems").textContent = items;
+document.getElementById("totalPrice").textContent = total;
+} else bar.style.display = "none";
+}
+function openModal() {
+const summary = document.getElementById("cartSummary");
+summary.innerHTML = "";
+let total = 0;
+for (let id in cart) {
+const prod = products.find(p => p.id == id);
+const itemTotal = prod.price * cart[id];
+total += itemTotal;
+summary.innerHTML += '' + prod.name + ' (' + prod.unit + ') x ' + cart[id] + '₹' + itemTotal + '';
+}
+document.getElementById("modalTotal").textContent = total;
+document.getElementById("orderModal").style.display = "flex";
+}
+function closeModal() { document.getElementById("orderModal").style.display = "none"; }
+function sendWhatsAppOrder() {
+const name = document.getElementById("custName").value.trim();
+const phone = document.getElementById("custPhone").value.trim();
+const address = document.getElementById("custAddress").value.trim();
+if (!name || !phone || !address) { alert("দয়া করে আপনার নাম, মোবাইল নম্বর এবং ঠিকানা লিখুন।"); return; }
+let msg = "নতুন অর্ডার - MN Super Shop\n\n";
+let total = 0;
+for (let id in cart) {
+const prod = products.find(p => p.id == id);
+const itemTotal = prod.price * cart[id];
+total += itemTotal;
+msg += "• " + prod.name + " (" + prod.unit + ") x " + cart[id] + " = ₹" + itemTotal + "\n";
+}
+msg += "\nমোট বিল: ₹" + total + "\n----------------------------\nকাস্টমারের তথ্য:\nনাম: " + name + "\nফোন: " + phone + "\nঠিকানা: " + address;
+window.open("whatsapp://send?phone=" + WHATSAPP_NUMBER + "&text=" + encodeURIComponent(msg), "_blank");
+}
+renderProducts();
+</script>
+</body>
+</html>
+
+
+
