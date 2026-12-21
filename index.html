@@ -87,9 +87,8 @@
   </div>
   <script>
     const WHATSAPP_NUMBER = "918136023647";
-        const SHEET_ID = "2PACX-1vTXC1bKvSGZ0Km64HzNm7Mjbu2UmWudnhL4kirKpBRPAAnFthflJQ9TPWCf6gF8q8RitBErXLXeOq1N";
-    
-    const SHEET_CSV_URL = ["https://docs", "google", "com/spreadsheets/d/e/" + SHEET_ID + "/pub?output=csv"].join(".");
+    const SHEET_ID = "1unv9pDW2R1uEGAhOPJLPuiQAjcA_1nS-a6b62a-1QoU";
+    const SHEET_URL = ["https://docs", "google", "com/spreadsheets/d/" + SHEET_ID + "/gviz/tq?tqx=out:json"].join(".");
 
     const fallbackProducts = [
       { id: 1, name: "তাকমিলি তালবিনা (এলাচি)", category: "talbeena", unit: "২৫০ গ্রাম", price: 300, mrp: 350, discount: "১৪% ছাড়", img: "talbina.jpg" },
@@ -113,25 +112,25 @@
 
     async function loadProductsFromSheet() {
       try {
-                const response = await fetch(SHEET_CSV_URL);
-        
-        const csvText = await response.text();        if (csvText.includes("<html") || csvText.includes("var ")) throw new Error("Invalid CSV");
-        
-        const rows = csvText.split(/\r?\n/).slice(1);
+        const response = await fetch(SHEET_URL + "&t=" + Date.now());
+        const text = await response.text();
+        const jsonStr = text.substring(text.indexOf("{"), text.lastIndexOf("}") + 1);
+        const data = JSON.parse(jsonStr);
+        const rows = data.table.rows;
         const loaded = [];
 
-        rows.forEach((row, index) => {
-          if (!row.trim()) return;
-          const cols = row.split(",");
-          if (cols.length < 6) return;
+        rows.forEach((r, index) => {
+          const c = r.c;
+          if (!c || !c[0] || !c[0].v) return;
+          const name = String(c[0].v).trim();
+          if (name.toLowerCase() === "name") return;
 
-          const name = cols[0].trim();
-          const rawCat = cols[1].trim();
-          const unit = cols[2].trim();
-          const price = parseFloat(cols[3].trim()) || 0;
-          const mrp = parseFloat(cols[4].trim()) || price;
-          let img = cols[5].trim();
-          const inStock = cols[6] ? cols[6].trim().toLowerCase() : "yes";
+          const rawCat = c[1] && c[1].v ? String(c[1].v).trim() : "";
+          const unit = c[2] && c[2].v ? String(c[2].v).trim() : "";
+          const price = c[3] && c[3].v != null ? Number(c[3].v) : 0;
+          const mrp = c[4] && c[4].v != null ? Number(c[4].v) : price;
+          let img = c[5] && c[5].v ? String(c[5].v).trim() : "";
+          const inStock = c[6] && c[6].v ? String(c[6].v).trim().toLowerCase() : "yes";
 
           if (inStock === "no") return;
 
