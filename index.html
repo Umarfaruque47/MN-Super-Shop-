@@ -1,11 +1,9 @@
 <!DOCTYPE html>
 <html lang="bn">
-<head><head>
+<head>
 <link rel="icon" type="image/jpeg" href="logo.jpg">
 <link rel="apple-touch-icon" href="logo.jpg">
 <link rel="manifest" href="manifest.json">
-
-  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MN Super Shop - হোম ডেলিভারি</title>
@@ -63,7 +61,7 @@
   </div>
 
   <div class="section-title">জনপ্রিয় ও তাজা পণ্য</div>
-  <div class="product-grid" id="productList"></div>
+  <div class="product-grid" id="productList"><p style="padding:16px; color:#6b7280;">তাজা পণ্য লোড হচ্ছে...</p></div>
 
   <div class="cart-bar" id="cartBar">
     <div>
@@ -89,7 +87,9 @@
   </div>
   <script>
     const WHATSAPP_NUMBER = "918136023647";
-    const products = [
+    const SHEET_CSV_URL = "https://google.com";
+
+    const fallbackProducts = [
       { id: 1, name: "তাকমিলি তালবিনা (এলাচি)", category: "talbeena", unit: "২৫০ গ্রাম", price: 300, mrp: 350, discount: "১৪% ছাড়", img: "talbina.jpg" },
       { id: 2, name: "তাকমিলি তালবিনা (মিল্ক মাওয়া)", category: "talbeena", unit: "২৫০ গ্রাম", price: 300, mrp: 350, discount: "১৪% ছাড়", img: "talbina.jpg" },
       { id: 3, name: "সাদা আলু", category: "sabji", unit: "১ কেজি", price: 30, mrp: 35, discount: "১৪% ছাড়", img: "sada-alu.jpg" },
@@ -100,8 +100,61 @@
       { id: 8, name: "তাজা শসা", category: "sabji", unit: "১ কেজি", price: 50, mrp: 60, discount: "১৭% ছাড়", img: "shosha.jpg" }
     ];
 
+    let products = [...fallbackProducts];
     let cart = {};
     let currentCategory = "all";
+
+    function toBengaliNumber(num) {
+      const bn = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+      return num.toString().replace(/\d/g, d => bn[d]);
+    }
+
+    async function loadProductsFromSheet() {
+      try {
+        const response = await fetch(SHEET_CSV_URL + "&t=" + new Date().getTime());
+        const csvText = await response.text();
+        const rows = csvText.split(/\r?\n/).slice(1);
+        const loaded = [];
+
+        rows.forEach((row, index) => {
+          if (!row.trim()) return;
+          const cols = row.split(",");
+          if (cols.length < 6) return;
+
+          const name = cols[0].trim();
+          const rawCat = cols[1].trim();
+          const unit = cols[2].trim();
+          const price = parseFloat(cols[3].trim()) || 0;
+          const mrp = parseFloat(cols[4].trim()) || price;
+          let img = cols[5].trim();
+          const inStock = cols[6] ? cols[6].trim().toLowerCase() : "yes";
+
+          if (inStock === "no") return;
+
+          let category = "sabji";
+          if (rawCat.includes("তালবিনা") || rawCat.toLowerCase().includes("talb")) {
+            category = "talbeena";
+          }
+
+          if (img === "talbina1.jpg" || img === "talbina2.jpg") {
+            img = "talbina.jpg";
+          }
+
+          let discountText = "";
+          if (mrp > price) {
+            const pct = Math.round(((mrp - price) / mrp) * 100);
+            discountText = `${toBengaliNumber(pct)}% ছাড়`;
+          }
+
+          loaded.push({ id: index + 1, name, category, unit, price, mrp, discount: discountText, img });
+        });
+
+        if (loaded.length > 0) products = loaded;
+      } catch (err) {
+        console.log("Using fallback products", err);
+      }
+      renderProducts();
+    }
 
     function renderProducts() {
       const list = document.getElementById("productList");
@@ -112,7 +165,9 @@
           const qty = cart[p.id] || 0;
           let btn = `<button class="add-btn" onclick="updateQty(${p.id}, 1)">+ যোগ করুন</button>`;
           if (qty > 0) btn = `<div class="qty-controls"><button class="qty-btn" onclick="updateQty(${p.id}, -1)">-</button><span class="qty-val">${qty}</span><button class="qty-btn" onclick="updateQty(${p.id}, 1)">+</button></div>`;
-          list.innerHTML += `<div class="card"><span class="badge">${p.discount}</span><div class="prod-icon"><img src="${p.img}" alt="${p.name}" style="width:100%; height:100%; object-fit:contain;"></div><div class="prod-name">${p.name}</div><div class="prod-unit">${p.unit}</div><div class="price-row"><span class="price">₹${p.price}</span><span class="mrp">₹${p.mrp}</span></div>${btn}</div>`;
+          const badgeHtml = p.discount ? `<span class="badge">${p.discount}</span>` : "";
+          const mrpHtml = p.mrp > p.price ? `<span class="mrp">₹${p.mrp}</span>` : "";
+          list.innerHTML += `<div class="card">${badgeHtml}<div class="prod-icon"><img src="${p.img}" alt="${p.name}" style="width:100%; height:100%; object-fit:contain;"></div><div class="prod-name">${p.name}</div><div class="prod-unit">${p.unit}</div><div class="price-row"><span class="price">₹${p.price}</span>${mrpHtml}</div>${btn}</div>`;
         }
       });
     }
@@ -135,8 +190,7 @@
       let items = 0, total = 0;
       for (let id in cart) {
         const prod = products.find(p => p.id == id);
-        items += cart[id];
-        total += prod.price * cart[id];
+        if (prod) { items += cart[id]; total += prod.price * cart[id]; }
       }
       const bar = document.getElementById("cartBar");
       if (items > 0) {
@@ -154,9 +208,11 @@
       let total = 0;
       for (let id in cart) {
         const prod = products.find(p => p.id == id);
-        const sub = prod.price * cart[id];
-        total += sub;
-        summary.innerHTML += `<div class="cart-item"><span>${prod.name} (${prod.unit}) x ${cart[id]}</span><span>₹${sub}</span></div>`;
+        if (prod) {
+          const sub = prod.price * cart[id];
+          total += sub;
+          summary.innerHTML += `<div class="cart-item"><span>${prod.name} (${prod.unit}) x ${cart[id]}</span><span>₹${sub}</span></div>`;
+        }
       }
       document.getElementById("modalTotal").textContent = total;
       document.getElementById("orderModal").style.display = "flex";
@@ -178,15 +234,17 @@
       let total = 0;
       for (let id in cart) {
         const prod = products.find(p => p.id == id);
-        const sub = prod.price * cart[id];
-        total += sub;
-        msg += `• ${prod.name} (${prod.unit}) x ${cart[id]} = ₹${sub}\n`;
+        if (prod) {
+          const sub = prod.price * cart[id];
+          total += sub;
+          msg += `• ${prod.name} (${prod.unit}) x ${cart[id]} = ₹${sub}\n`;
+        }
       }
       msg += `\n*সর্বমোট বিল:* ₹${total}`;
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
+      window.open(`https://wa.me{WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
     }
 
-    renderProducts();
+    loadProductsFromSheet();
   </script>
 </body>
 </html>
