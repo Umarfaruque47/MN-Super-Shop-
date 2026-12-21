@@ -112,7 +112,8 @@
 
     async function loadProductsFromSheet() {
       try {
-        const response = await fetch(SHEET_CSV_URL + "&t=" + new Date().getTime());
+                const response = await fetch(SHEET_CSV_URL);
+        
         const csvText = await response.text();
         const rows = csvText.split(/\r?\n/).slice(1);
         const loaded = [];
