@@ -178,7 +178,7 @@
         msg += `• ${prod.name} (${prod.unit}) x ${cart[id]} = ₹${sub}\n`;
       }
       msg += `\n*সর্বমোট বিল:* ₹${total}`;
-      window.open(`https://wa.me{WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
     }
 
     renderProducts();
