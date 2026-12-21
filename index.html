@@ -81,29 +81,34 @@
   <script>
     const WHATSAPP_NUMBER = "918136023647";
     const products = [
-      { id: 1, name: "তাকমিলি তালবিনা (জার)", category: "talbeena", unit: "৪০০ গ্রাম", price: 250, mrp: 300, discount: "১৭% ছাড়", icon: "🍯" },
-      { id: 2, name: "তাকমিলি তালবিনা (প্যাকেট)", category: "talbeena", unit: "৫০০ গ্রাম", price: 280, mrp: 320, discount: "১৩% ছাড়", icon: "🥣" },
-      { id: 3, name: "সাদা আলু", category: "sabji", unit: "১ কেজি", price: 25, mrp: 30, discount: "১৭% ছাড়", icon: "🥔" },
-      { id: 4, name: "লাল আলু", category: "sabji", unit: "১ কেজি", price: 28, mrp: 35, discount: "২০% ছাড়", icon: "🍠" },
-      { id: 5, name: "তাজা টমেটো", category: "sabji", unit: "৫০০ গ্রাম", price: 20, mrp: 25, discount: "২০% ছাড়", icon: "🍅" },
-      { id: 6, name: "বড় বেগুন", category: "sabji", unit: "৫০০ গ্রাম", price: 22, mrp: 30, discount: "২৭% ছাড়", icon: "🍆" },
-      { id: 7, name: "দেশি গাজর", category: "sabji", unit: "৫০০ গ্রাম", price: 30, mrp: 40, discount: "২৫% ছাড়", icon: "🥕" },
-      { id: 8, name: "তাজা শসা", category: "sabji", unit: "৫০০ গ্রাম", price: 18, mrp: 25, discount: "২৮% ছাড়", icon: "🥒" }
-    ];
-    let cart = {};
-    let currentCategory = "all";
-    function renderProducts() {
-      const list = document.getElementById("productList");
-      const search = document.getElementById("searchInput").value.toLowerCase();
-      list.innerHTML = "";
-      products.forEach(p => {
-        if ((currentCategory === "all" || p.category === currentCategory) && p.name.toLowerCase().includes(search)) {
-          const qty = cart[p.id] || 0;
-          let btn = '<button class="add-btn" onclick="updateQty(' + p.id + ', 1)">+ যোগ করুন</button>';
-          if (qty > 0) btn = '<div class="qty-controls"><button class="qty-btn" onclick="updateQty(' + p.id + ', -1)">-</button><span class="qty-val">' + qty + '</span><button class="qty-btn" onclick="updateQty(' + p.id + ', 1)">+</button></div>';
-          list.innerHTML += '<div class="card"><span class="badge">' + p.discount + '</span><div class="prod-icon">' + p.icon + '</div><div><div class="prod-name">' + p.name + '</div><div class="prod-unit">' + p.unit + '</div><div class="price-row"><span class="price">₹' + p.price + '</span><span class="mrp">MRP ₹' + p.mrp + '</span></div>' + btn + '</div></div>';
-        }
-      });
+  { id: 1, name: "তাকমিলি তালবিনা (এলাচি)", category: "talbeena", unit: "২৫০ গ্রাম", price: 300, mrp: 350, discount: "১৪% ছাড়", img: "talbina.jpg" },
+  { id: 2, name: "তাকমিলি তালবিনা (মিল্ক মাওয়া)", category: "talbeena", unit: "২৫০ গ্রাম", price: 300, mrp: 350, discount: "১৪% ছাড়", img: "talbina.jpg" },
+  { id: 3, name: "সাদা আলু", category: "sabji", unit: "১ কেজি", price: 30, mrp: 35, discount: "১৪% ছাড়", img: "sada-alu.jpg" },
+  { id: 4, name: "লাল আলু", category: "sabji", unit: "১ কেজি", price: 50, mrp: 60, discount: "১৭% ছাড়", img: "lal-alu.jpg" },
+  { id: 5, name: "পাকা টমেটো", category: "sabji", unit: "১ কেজি", price: 40, mrp: 50, discount: "২০% ছাড়", img: "tomato.jpg" },
+  { id: 6, name: "তাজা বেগুন", category: "sabji", unit: "১ কেজি", price: 60, mrp: 70, discount: "১৪% ছাড়", img: "begun.jpg" },
+  { id: 7, name: "দেশি গাজর", category: "sabji", unit: "১ কেজি", price: 70, mrp: 80, discount: "১৩% ছাড়", img: "gajor.jpg" },
+  { id: 8, name: "তাজা শসা", category: "sabji", unit: "১ কেজি", price: 50, mrp: 60, discount: "১৭% ছাড়", img: "shosha.jpg" }
+];
+
+let cart = {};
+let currentCategory = "all";
+
+function renderProducts() {
+  const list = document.getElementById("productList");
+  const search = document.getElementById("searchInput").value.toLowerCase();
+  list.innerHTML = "";
+  products.forEach(p => {
+    if ((currentCategory === "all" || p.category === currentCategory) && p.name.toLowerCase().includes(search)) {
+      const qty = cart[p.id] || 0;
+      let btn = `<button class="add-btn" onclick="updateQty(${p.id}, 1)">+ যোগ করুন</button>`;
+      if (qty > 0) btn = `<div class="qty-controls"><button class="qty-btn" onclick="updateQty(${p.id}, -1)">-</button><span class="qty-val">${qty}</span><button class="qty-btn" onclick="updateQty(${p.id}, 1)">+</button></div>`;
+      list.innerHTML += `<div class="card"><span class="badge">${p.discount}</span><div class="prod-icon"><img src="${p.img}" alt="${p.name}" style="width:100%; height:100%; object-fit:contain;"></div><div class="prod-name">${p.name}</div><div class="prod-unit">${p.unit}</div><div class="price-row"><span class="price">₹${p.price}</span><span class="mrp">₹${p.mrp}</span></div>${btn}</div>`;
+    }
+  });
+}
+
+
     }
     function filterCategory(cat, btn) {
       currentCategory = cat;
